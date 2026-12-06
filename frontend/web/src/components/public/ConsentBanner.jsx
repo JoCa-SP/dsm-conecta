@@ -1,31 +1,13 @@
-import { usePrivacy } from '../../context/PrivacyStateContext';
+import { useState } from 'react';
 
 function ConsentBanner() {
-  const {
-    consent,
-    acceptConsent,
-    revokeConsent,
-    updating,
-    error,
-  } = usePrivacy();
+  const [accepted, setAccepted] = useState(false);
 
-  if (consent) {
+  if (accepted) {
     return (
-      <>
-        <button
-          type="button"
-          className="privacy-revoke"
-          onClick={revokeConsent}
-          disabled={updating}
-        >
-          {updating ? 'Revogando...' : 'Revogar consentimento'}
-        </button>
-        {error && (
-          <p className="privacy-action-error" role="alert">
-            {error}
-          </p>
-        )}
-      </>
+      <p className="privacy-accepted" role="status">
+        Aviso de privacidade aceito.
+      </p>
     );
   }
 
@@ -34,17 +16,12 @@ function ConsentBanner() {
       <div>
         <strong>Privacidade e telemetria</strong>
         <p>
-          Podemos registrar interações usando um identificador aleatório e sem
-          vinculação a dados pessoais. Você pode consultar ou excluir esses dados.
+          Podemos registrar interações usando um identificador aleatório e sem vinculação a dados pessoais.
+          Você pode consultar ou excluir esses dados.
         </p>
       </div>
-      {error && (
-        <p className="privacy-action-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="button" onClick={acceptConsent} disabled={updating}>
-        {updating ? 'Salvando...' : 'Aceitar e continuar'}
+      <button type="button" onClick={() => setAccepted(true)}>
+        Aceitar e continuar
       </button>
     </aside>
   );

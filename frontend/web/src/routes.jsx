@@ -6,7 +6,6 @@ import Projetos from './components/public/Projetos';
 import Depoimentos from './components/public/Depoimentos';
 import Agenda from './components/public/Agenda';
 import Quiz from './components/public/Quiz';
-import Presenca from './components/public/Presenca';
 import Contato from './components/public/Contato';
 import Login from './components/admin/Login';
 import Dashboard from './components/admin/Dashboard';
@@ -25,7 +24,6 @@ const router = createBrowserRouter([
       { path: 'depoimentos', element: <Depoimentos /> },
       { path: 'agenda', element: <Agenda /> },
       { path: 'quiz', element: <Quiz /> },
-      { path: 'presenca', element: <Presenca /> },
       { path: 'contato', element: <Contato /> },
       { path: 'login', element: <Login /> },
       {

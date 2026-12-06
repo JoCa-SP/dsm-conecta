@@ -28,7 +28,6 @@ function Header() {
         <Link to="/depoimentos">Depoimentos</Link>
         <Link to="/agenda">Agenda</Link>
         <Link to="/quiz">Quiz</Link>
-        <Link to="/presenca">Presença</Link>
         <Link to="/contato">Contato</Link>
         <Link to="/admin" className="admin-link">Admin</Link>
         {user && (

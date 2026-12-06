@@ -24,8 +24,7 @@
   font-size: 0.9rem;
 }
 
-.consent-banner button,
-.privacy-revoke {
+.consent-banner button {
   border: 0;
   border-radius: 8px;
   padding: 0.65rem 1rem;
@@ -36,39 +35,16 @@
   font-weight: 600;
 }
 
-.privacy-revoke {
+.privacy-accepted {
   position: fixed;
   right: 1.5rem;
   bottom: 1.5rem;
   z-index: 200;
-  background: #475569;
-}
-
-.privacy-action-error {
-  position: fixed;
-  right: 1.5rem;
-  bottom: 4.5rem;
-  z-index: 200;
-  max-width: min(24rem, calc(100vw - 3rem));
   padding: 0.75rem;
-  color: #991b1b;
-  background: #ffffff;
+  color: #ffffff;
+  background: #166534;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
-}
-
-.consent-banner .privacy-action-error {
-  position: static;
-  padding: 0;
-  color: #fecaca;
-  background: transparent;
-  box-shadow: none;
-}
-
-#qr-reader {
-  width: min(100%, 480px);
-  margin: 1rem 0;
-  background: #ffffff;
 }
 
 @media (max-width: 640px) {
@@ -80,15 +56,9 @@
     flex-direction: column;
   }
 
-  .privacy-revoke {
+  .privacy-accepted {
     right: 0.75rem;
     bottom: 0.75rem;
-  }
-
-  .privacy-action-error:not(.consent-banner .privacy-action-error) {
-    right: 0.75rem;
-    bottom: 3.75rem;
-    max-width: calc(100vw - 1.5rem);
   }
 }
 
@@ -209,9 +179,6 @@ body {
 
 /* ===== CARDS E SEÇÕES ===== */
 .home .destaques,
-.home .metricas,
-.dashboard .metricas,
-.dashboard .dados-tempo-real,
 .dashboard .sensores {
   background: #ffffff;
   padding: 1.5rem 2rem;
@@ -298,27 +265,6 @@ h3 {
   font-size: 1.1rem;
 }
 
-.metricas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
-}
-
-.metricas h3 {
-  grid-column: 1 / -1;
-  margin-bottom: 0.25rem;
-}
-
-.metricas div {
-  font-size: 1rem;
-  color: #0f172a;
-}
-
-.metricas div strong {
-  font-size: 1.3rem;
-  color: #2563eb;
-}
-
 /* ===== QUIZ ===== */
 .quiz .pergunta {
   background: #ffffff;
@@ -371,8 +317,7 @@ h3 {
 
 /* ===== FORMULÁRIOS ===== */
 .contato form,
-.login-admin form,
-.presenca form {
+.login-admin form {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -382,8 +327,7 @@ h3 {
 
 .contato input,
 .contato textarea,
-.login-admin input,
-.presenca input {
+.login-admin input {
   padding: 0.6rem 1rem;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -394,178 +338,21 @@ h3 {
 
 .contato input:focus,
 .contato textarea:focus,
-.login-admin input:focus,
-.presenca input:focus {
+.login-admin input:focus {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 /* ===== DASHBOARD ===== */
-.dashboard .status-ws {
-  background: #eff6ff;
-  padding: 0.4rem 1rem;
-  border-radius: 20px;
-  display: inline-block;
-  font-weight: 500;
-  font-size: 0.9rem;
-}
-
-.dashboard .metricas-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1.5rem;
-  margin-top: 0.5rem;
-}
-
-.dashboard .metricas-grid .card-metrica {
-  background: #f8fafc;
-  padding: 1.25rem;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.dashboard .metricas-grid .card-metrica .numero {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #0f172a;
-  display: block;
-}
-
-.dashboard .metricas-grid .card-metrica .label {
-  font-size: 0.85rem;
-  color: #64748b;
-}
-
-.dashboard .alerta {
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 0.75rem 1.25rem;
-  border-radius: 8px;
-  margin-top: 0.75rem;
-  border-left: 4px solid #dc2626;
-  font-weight: 600;
-}
-
 .dashboard .sensor-item {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   border-bottom: 1px solid #f1f5f9;
   padding: 0.5rem 0;
   font-size: 0.95rem;
-}
-
-.dashboard-eventos-link,
-.admin-eventos-form button,
-.evento-qr-gerado button {
-  display: inline-block;
-  margin-top: 1rem;
-  padding: 0.7rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: #2563eb;
-  color: #ffffff;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.dashboard-eventos-link:hover,
-.admin-eventos-form button:hover,
-.evento-qr-gerado button:hover {
-  background: #1d4ed8;
-}
-
-.admin-eventos-voltar {
-  display: inline-block;
-  margin-bottom: 1rem;
-  color: #2563eb;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.admin-eventos-form,
-.evento-qr-gerado,
-.admin-eventos-lista {
-  max-width: 760px;
-  margin-top: 1.5rem;
-  padding: 1.5rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-}
-
-.admin-eventos-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.admin-eventos-form input {
-  width: 100%;
-  min-height: 42px;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font: inherit;
-}
-
-.admin-eventos-form input:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
-}
-
-.admin-eventos-datas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.admin-eventos-datas > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.admin-eventos-form fieldset {
-  margin-top: 0.75rem;
-  padding: 1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-}
-
-.admin-eventos-form fieldset p,
-.evento-qr-gerado p {
-  margin-top: 0.5rem;
-  color: #475569;
-}
-
-.evento-qr-imagem {
-  display: inline-block;
-  margin: 1rem 0;
-  padding: 1rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-}
-
-.admin-evento-item {
-  padding: 1rem 0;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.admin-evento-item:last-child {
-  border-bottom: 0;
-}
-
-.admin-evento-item p {
-  margin-top: 0.35rem;
-  color: #475569;
-}
-
-.admin-eventos .mensagem.erro {
-  color: #b91c1c;
 }
 
 /* ===== FOOTER ===== */
@@ -610,18 +397,6 @@ h3 {
     grid-template-columns: 1fr;
   }
 
-  .metricas {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .dashboard .metricas-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .admin-eventos-datas {
-    grid-template-columns: 1fr;
-  }
-  
   .contato-grid {
     grid-template-columns: 1fr !important;
     gap: 1.5rem !important;

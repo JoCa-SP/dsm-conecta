@@ -1,15 +1,4 @@
-import { useEffect, useState } from 'react';
-import { getMetricasGerais } from '../../api/endpoints';
-
 function Home() {
-  const [metricas, setMetricas] = useState(null);
-
-  useEffect(() => {
-    getMetricasGerais()
-      .then((res) => setMetricas(res.data))
-      .catch((err) => console.error('Erro ao buscar métricas:', err));
-  }, []);
-
   return (
     <div className="home">
       {/* Seção Hero */}
@@ -76,17 +65,6 @@ function Home() {
         </div>
       </div>
 
-      {/* Métricas em tempo real */}
-      {metricas && (
-        <div className="metricas" style={{ marginTop: '1.5rem' }}>
-          <h3>📊 Indicadores em tempo real</h3>
-          <div>
-            <div>👥 <strong>{metricas.visitantes_ativos}</strong> visitantes ativos</div>
-            <div>✅ <strong>{metricas.total_presencas}</strong> presenças registradas</div>
-            <div>🕒 Atualizado em: {new Date(metricas.ultima_atualizacao).toLocaleTimeString()}</div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
