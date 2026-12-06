@@ -1,40 +1,54 @@
 import { useState, useEffect, useRef } from 'react';
 
+const RECONNECT_DELAY_MS = 3000;
+
 export function useWebSocket(url) {
   const [isConnected, setIsConnected] = useState(false);
   const [lastMessage, setLastMessage] = useState(null);
   const wsRef = useRef(null);
 
   useEffect(() => {
-    wsRef.current = new WebSocket(url);
+    let reconnectTimeout;
+    let disposed = false;
 
-    wsRef.current.onopen = () => {
-      console.log('✅ WebSocket conectado');
-      setIsConnected(true);
+    const connect = () => {
+      const socket = new WebSocket(url);
+      wsRef.current = socket;
+
+      socket.onopen = () => {
+        if (!disposed) setIsConnected(true);
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (!disposed) setLastMessage(data);
+        } catch (error) {
+          console.error('Erro ao parsear WebSocket:', error);
+        }
+      };
+
+      socket.onclose = () => {
+        if (wsRef.current === socket) wsRef.current = null;
+        if (!disposed) {
+          setIsConnected(false);
+          reconnectTimeout = setTimeout(connect, RECONNECT_DELAY_MS);
+        }
+      };
+
+      socket.onerror = (error) => {
+        console.error('❌ Erro no WebSocket:', error);
+        socket.close();
+      };
     };
 
-    wsRef.current.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setLastMessage(data);
-      } catch (e) {
-        console.error('Erro ao parsear WebSocket:', e);
-      }
-    };
-
-    wsRef.current.onclose = () => {
-      console.warn('⚠️ WebSocket desconectado');
-      setIsConnected(false);
-    };
-
-    wsRef.current.onerror = (error) => {
-      console.error('❌ Erro no WebSocket:', error);
-    };
+    connect();
 
     return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
+      disposed = true;
+      clearTimeout(reconnectTimeout);
+      wsRef.current?.close();
+      wsRef.current = null;
     };
   }, [url]);
 

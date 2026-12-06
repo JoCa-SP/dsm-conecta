@@ -1,5 +1,14 @@
 import axios from 'axios';
 
+export function getWebSocketUrl(
+  baseUrl = import.meta.env.VITE_API_URL,
+  pageOrigin = window.location.origin,
+) {
+  const apiUrl = new URL(baseUrl || pageOrigin, pageOrigin);
+  const protocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${apiUrl.host}/ws`;
+}
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   headers: {

@@ -1,7 +1,4 @@
+-r backend/api/requirements.txt
 pytest
 pytest-cov
 flake8
-paho-mqtt
-jsonschema
-psycopg2-binary
-python-dotenv

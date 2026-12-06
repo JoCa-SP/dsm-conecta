@@ -1,6 +1,15 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/useAuth';
 
 function Header() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <nav className="navbar">
       <div className="nav-left">
@@ -22,6 +31,15 @@ function Header() {
         <Link to="/presenca">Presença</Link>
         <Link to="/contato">Contato</Link>
         <Link to="/admin" className="admin-link">Admin</Link>
+        {user && (
+          <button
+            type="button"
+            className="logout-button"
+            onClick={handleLogout}
+          >
+            Sair
+          </button>
+        )}
       </div>
     </nav>
   );

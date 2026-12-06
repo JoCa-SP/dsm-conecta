@@ -2,8 +2,8 @@ services:
   mosquitto:
     image: eclipse-mosquitto:2.0
     ports:
-      - "1883:1883"
-      - "9001:9001"
+      - "127.0.0.1:1883:1883"
+      - "127.0.0.1:9001:9001"
     volumes:
       - ./mosquitto/config:/mosquitto/config
       - ./mosquitto/data:/mosquitto/data
@@ -15,21 +15,38 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - timescale_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dsm_conecta"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ../backend/api
+    env_file:
+      - ../.env
+    environment:
+      DB_HOST: timescaledb
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
   
   ingestao:
-    build: ../backend/ingestao
+    build:
+      context: ..
+      dockerfile: backend/ingestao/Dockerfile
     environment:
       MQTT_HOST: mosquitto
       DB_HOST: timescaledb
     depends_on:
       - mosquitto
       - timescaledb
-    volumes:
-      - ../backend/ingestao:/app
       
 volumes:
   timescale_data:

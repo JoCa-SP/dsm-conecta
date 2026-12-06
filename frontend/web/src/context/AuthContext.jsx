@@ -1,18 +1,22 @@
-import { createContext, useState, useContext } from 'react';
+import { useState } from 'react';
 import { login as apiLogin } from '../api/endpoints';
-
-const AuthContext = createContext();
+import { AuthContext } from './AuthStateContext';
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const token = window.localStorage.getItem('access_token');
+    const email = window.localStorage.getItem('admin_email');
+    return token && email ? { email } : null;
+  });
   const [loading, setLoading] = useState(false);
 
   const login = async (email, password) => {
     setLoading(true);
     try {
-      const response = await apiLogin({ email, password });
+      const response = await apiLogin(email, password);
       const { access_token } = response.data;
-      localStorage.setItem('access_token', access_token);
+      window.localStorage.setItem('access_token', access_token);
+      window.localStorage.setItem('admin_email', email);
       setUser({ email });
       return { success: true };
     } catch (error) {
@@ -24,7 +28,8 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('access_token');
+    window.localStorage.removeItem('access_token');
+    window.localStorage.removeItem('admin_email');
     setUser(null);
   };
 
@@ -33,9 +38,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-// ⚠️ ESSA É A FUNÇÃO QUE ESTAVA FALTANDO
-export function useAuth() {
-  return useContext(AuthContext);
 }

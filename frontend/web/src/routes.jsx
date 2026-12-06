@@ -10,6 +10,8 @@ import Presenca from './components/public/Presenca';
 import Contato from './components/public/Contato';
 import Login from './components/admin/Login';
 import Dashboard from './components/admin/Dashboard';
+import ConteudoList from './components/admin/ConteudoList';
+import ConteudoForm from './components/admin/ConteudoForm';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 
 const router = createBrowserRouter([

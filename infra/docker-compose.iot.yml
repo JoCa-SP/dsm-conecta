@@ -1,0 +1,37 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto/config/mosquitto.prod.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/config/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/config/passwd:/mosquitto/config/passwd:ro
+      - mosquitto_data:/mosquitto/data
+
+  ingestao:
+    build:
+      context: ..
+      dockerfile: backend/ingestao/Dockerfile
+    env_file:
+      - ../.env.iot
+    environment:
+      MQTT_HOST: mosquitto
+      DB_SSLMODE: require
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+
+  simulador:
+    build:
+      context: ..
+      dockerfile: iot-simulator/Dockerfile
+    env_file:
+      - ../.env.iot
+    environment:
+      MQTT_HOST: mosquitto
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+
+volumes:
+  mosquitto_data:

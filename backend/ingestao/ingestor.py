@@ -12,11 +12,14 @@ load_dotenv()
 
 MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.getenv("MQTT_PORT", 1883))
+MQTT_USER = os.getenv("MQTT_USER", "")
+MQTT_PASS = os.getenv("MQTT_PASS", "")
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = int(os.getenv("DB_PORT", 5432))
 DB_NAME = os.getenv("DB_NAME", "dsm_conecta")
 DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASS = os.getenv("DB_PASS", "postgres")
+DB_SSLMODE = os.getenv("DB_SSLMODE", "prefer")
 
 # Schemas (carregados dos arquivos de contrato)
 SCHEMA_DIR = "docs/contratos/mqtt-schemas/"
@@ -38,7 +41,7 @@ def get_db_connection():
     """Retorna uma conexão com o banco de dados."""
     return psycopg2.connect(
         host=DB_HOST, port=DB_PORT, dbname=DB_NAME,
-        user=DB_USER, password=DB_PASS
+        user=DB_USER, password=DB_PASS, sslmode=DB_SSLMODE
     )
 
 
@@ -120,12 +123,20 @@ def on_message(client, userdata, msg):
         logging.error(f"❌ Erro inesperado: {e}")
 
 
+def build_mqtt_client():
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    if MQTT_USER or MQTT_PASS:
+        if not MQTT_USER or not MQTT_PASS:
+            raise ValueError("MQTT_USER e MQTT_PASS devem ser configurados juntos")
+        client.username_pw_set(MQTT_USER, MQTT_PASS)
+    client.on_message = on_message
+    return client
+
+
 def main():
     """Ponto de entrada do ingestor."""
     logging.basicConfig(level=logging.INFO)
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-    client.on_message = on_message
-
+    client = build_mqtt_client()
     client.connect(MQTT_HOST, MQTT_PORT, 60)
     client.subscribe("dsm/prod/#")
     logging.info("✅ Ingestor conectado e assinando tópicos")

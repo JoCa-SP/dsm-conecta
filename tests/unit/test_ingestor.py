@@ -6,7 +6,9 @@ from backend.ingestao.ingestor import (
     get_db_connection,
     is_duplicate,
     persistir_mensagem,
-    on_message
+    on_message,
+    build_mqtt_client,
+    DB_SSLMODE,
 )
 
 
@@ -36,7 +38,29 @@ def test_get_db_connection():
         mock_connect.return_value = MagicMock()
         conn = get_db_connection()
         assert conn is not None
-        mock_connect.assert_called_once()
+        assert mock_connect.call_args.kwargs["sslmode"] == DB_SSLMODE
+
+
+def test_build_mqtt_client_configures_credentials(monkeypatch):
+    client = MagicMock()
+    monkeypatch.setattr("backend.ingestao.ingestor.MQTT_USER", "dsm-conecta")
+    monkeypatch.setattr("backend.ingestao.ingestor.MQTT_PASS", "test-password")
+    monkeypatch.setattr(
+        "backend.ingestao.ingestor.mqtt.Client",
+        MagicMock(return_value=client),
+    )
+
+    build_mqtt_client()
+
+    client.username_pw_set.assert_called_once_with("dsm-conecta", "test-password")
+
+
+def test_build_mqtt_client_rejects_partial_credentials(monkeypatch):
+    monkeypatch.setattr("backend.ingestao.ingestor.MQTT_USER", "dsm-conecta")
+    monkeypatch.setattr("backend.ingestao.ingestor.MQTT_PASS", "")
+
+    with pytest.raises(ValueError, match="MQTT_USER e MQTT_PASS"):
+        build_mqtt_client()
 
 
 def test_is_duplicate_sem_duplicata(mock_conn):

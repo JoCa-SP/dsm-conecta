@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { registrarPresenca } from '../../api/endpoints';
 
 function Quiz() {
   const [respostas, setRespostas] = useState({});
@@ -19,13 +18,6 @@ function Quiz() {
       alert('Responda todas as perguntas antes de ver o resultado.');
       return;
     }
-
-    // Registra presença (opcional)
-    registrarPresenca({
-      evento_id: 1,
-      metodo: 'quiz',
-      session_id: localStorage.getItem('session_id') || 'anonimo_' + Date.now()
-    }).catch((err) => console.error('Erro ao registrar presença:', err));
 
     const simCount = Object.values(respostas).filter((v) => v === 'Sim').length;
     if (simCount >= 4) {

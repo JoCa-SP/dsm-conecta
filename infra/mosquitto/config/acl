@@ -1,0 +1,3 @@
+user dsm-conecta
+topic read dsm/prod/#
+topic write dsm/prod/totem/#

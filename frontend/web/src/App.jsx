@@ -17,13 +17,18 @@ import Contato from './components/public/Contato';
 // Páginas Administrativas
 import Login from './components/admin/Login';
 import Dashboard from './components/admin/Dashboard';
+import EventosAdmin from './components/admin/EventosAdmin';
+import ProtectedRoute from './components/admin/ProtectedRoute';
+import { PrivacyProvider } from './context/PrivacyContext';
+import ConsentBanner from './components/public/ConsentBanner';
 
 import './index.css';
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <PrivacyProvider>
+      <AuthProvider>
+        <BrowserRouter>
         <Routes>
           {/* Rotas com Layout (Header + Footer) */}
           <Route path="/" element={<Layout />}>
@@ -35,12 +40,17 @@ function App() {
             <Route path="quiz" element={<Quiz />} />
             <Route path="presenca" element={<Presenca />} />
             <Route path="contato" element={<Contato />} />
-            <Route path="admin" element={<Dashboard />} />
+            <Route path="admin" element={<ProtectedRoute />}>
+              <Route index element={<Dashboard />} />
+              <Route path="eventos" element={<EventosAdmin />} />
+            </Route>
             <Route path="login" element={<Login />} />
           </Route>
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+        </BrowserRouter>
+        <ConsentBanner />
+      </AuthProvider>
+    </PrivacyProvider>
   );
 }
 

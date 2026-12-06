@@ -5,6 +5,128 @@ info:
 servers:
   - url: http://localhost:8000/api/v1
 paths:
+  /privacidade/consentimento:
+    post:
+      summary: Registra ou atualiza o consentimento de uma sessão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, consentimento]
+              properties:
+                session_id: { type: string, minLength: 10, maxLength: 64 }
+                consentimento: { type: boolean }
+      responses:
+        '200':
+          description: Consentimento registrado
+  /privacidade/dados/{session_id}:
+    get:
+      summary: Consulta os dados associados à sessão
+      parameters:
+        - in: path
+          name: session_id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resumo dos dados da sessão
+    delete:
+      summary: Exclui os dados associados à sessão
+      parameters:
+        - in: path
+          name: session_id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Dados removidos
+  /token:
+    post:
+      summary: Autentica o usuário administrativo
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Token JWT emitido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: { type: string }
+                  token_type: { type: string }
+        '401':
+          description: Credenciais inválidas
+  /presenca/eventos:
+    get:
+      summary: Lista eventos atuais e futuros
+      responses:
+        '200':
+          description: Eventos disponíveis
+    post:
+      summary: Cria um evento e emite token secreto para o QR Code
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo, inicio, fim]
+              properties:
+                titulo: { type: string, maxLength: 200 }
+                inicio: { type: string, format: date-time }
+                fim: { type: string, format: date-time }
+                latitude: { type: number, minimum: -90, maximum: 90 }
+                longitude: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '201':
+          description: Evento criado; guardar o token retornado para gerar o QR.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  qr_token: { type: string }
+                  titulo: { type: string }
+                  inicio: { type: string, format: date-time }
+                  fim: { type: string, format: date-time }
+  /presenca/registrar:
+    post:
+      summary: Registra presença validando consentimento, período e duplicidade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [evento_token, metodo, session_id]
+              properties:
+                evento_token: { type: string, minLength: 20, maxLength: 64 }
+                metodo: { type: string, enum: [qr, geolocalizacao] }
+                session_id: { type: string, minLength: 10, maxLength: 64 }
+                latitude: { type: number, minimum: -90, maximum: 90 }
+                longitude: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '201':
+          description: Presença registrada
+        '403':
+          description: Consentimento ausente ou usuário fora do raio permitido
+        '409':
+          description: Evento fora do período ou presença duplicada
   /conteudo/noticias:
     get:
       summary: Lista notícias

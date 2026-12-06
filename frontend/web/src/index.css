@@ -1,4 +1,97 @@
 /* ===== RESET E BASE ===== */
+ .consent-banner {
+  position: fixed;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+}
+
+.consent-banner p {
+  margin-top: 0.25rem;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.consent-banner button,
+.privacy-revoke {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  background: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.privacy-revoke {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 200;
+  background: #475569;
+}
+
+.privacy-action-error {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 4.5rem;
+  z-index: 200;
+  max-width: min(24rem, calc(100vw - 3rem));
+  padding: 0.75rem;
+  color: #991b1b;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.consent-banner .privacy-action-error {
+  position: static;
+  padding: 0;
+  color: #fecaca;
+  background: transparent;
+  box-shadow: none;
+}
+
+#qr-reader {
+  width: min(100%, 480px);
+  margin: 1rem 0;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .consent-banner {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .privacy-revoke {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .privacy-action-error:not(.consent-banner .privacy-action-error) {
+    right: 0.75rem;
+    bottom: 3.75rem;
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -88,6 +181,22 @@ body {
 .nav-links .admin-link:hover {
   background: #1d4ed8;
   color: #ffffff;
+}
+
+.nav-links .logout-button {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.nav-links .logout-button:hover {
+  background: #eff6ff;
+  color: #2563eb;
 }
 
 /* ===== CONTAINER PRINCIPAL ===== */
@@ -346,6 +455,119 @@ h3 {
   font-size: 0.95rem;
 }
 
+.dashboard-eventos-link,
+.admin-eventos-form button,
+.evento-qr-gerado button {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dashboard-eventos-link:hover,
+.admin-eventos-form button:hover,
+.evento-qr-gerado button:hover {
+  background: #1d4ed8;
+}
+
+.admin-eventos-voltar {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-eventos-form,
+.evento-qr-gerado,
+.admin-eventos-lista {
+  max-width: 760px;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.admin-eventos-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-eventos-form input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.admin-eventos-form input:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+.admin-eventos-datas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-eventos-datas > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admin-eventos-form fieldset {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.admin-eventos-form fieldset p,
+.evento-qr-gerado p {
+  margin-top: 0.5rem;
+  color: #475569;
+}
+
+.evento-qr-imagem {
+  display: inline-block;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.admin-evento-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-evento-item:last-child {
+  border-bottom: 0;
+}
+
+.admin-evento-item p {
+  margin-top: 0.35rem;
+  color: #475569;
+}
+
+.admin-eventos .mensagem.erro {
+  color: #b91c1c;
+}
+
 /* ===== FOOTER ===== */
 .footer {
   text-align: center;
@@ -394,6 +616,10 @@ h3 {
 
   .dashboard .metricas-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-eventos-datas {
+    grid-template-columns: 1fr;
   }
   
   .contato-grid {

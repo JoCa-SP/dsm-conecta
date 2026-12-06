@@ -1,25 +1,36 @@
 import { useEffect, useState } from 'react';
 import { getMetricasGerais, getDadosSensores } from '../../api/endpoints';
-import { useWebSocket } from "../../hooks/useWebSocket";
+import { getWebSocketUrl } from '../../api/client';
+import { useWebSocket } from '../../hooks/useWebSocket';
+import { Link } from 'react-router-dom';
 
 function Dashboard() {
   const [metricas, setMetricas] = useState(null);
   const [sensores, setSensores] = useState([]);
-  const { isConnected, lastMessage } = useWebSocket('ws://localhost:8000/ws');
+  const { isConnected, lastMessage } = useWebSocket(getWebSocketUrl());
 
   useEffect(() => {
+    const atualizarSensores = () => {
+      getDadosSensores(20)
+        .then((res) => setSensores(res.data))
+        .catch((err) => console.error('Erro ao buscar sensores:', err));
+    };
+
     getMetricasGerais()
       .then((res) => setMetricas(res.data))
       .catch((err) => console.error('Erro ao buscar métricas:', err));
 
-    getDadosSensores(20)
-      .then((res) => setSensores(res.data))
-      .catch((err) => console.error('Erro ao buscar sensores:', err));
+    atualizarSensores();
+    const intervalId = setInterval(atualizarSensores, 30_000);
+    return () => clearInterval(intervalId);
   }, []);
 
   return (
     <div className="dashboard">
       <h1>📊 Painel Administrativo</h1>
+      <Link to="/admin/eventos" className="dashboard-eventos-link">
+        Gerenciar eventos e QR Codes
+      </Link>
 
       <div className="status-ws">
         WebSocket: {isConnected ? '🟢 Conectado' : '🔴 Desconectado'}

@@ -1,16 +1,24 @@
-# React + Vite
+# DSM Conecta Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface responsiva do DSM Conecta, implementada em React com JavaScript/JSX e
+Vite. A mesma aplicação funciona em navegadores modernos de computadores,
+tablets e smartphones; este projeto não gera aplicativos nativos.
 
-Currently, two official plugins are available:
+## Desenvolvimento
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Verificações
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run lint
+npm run test -- --run
+npm run build
+```
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Configure `VITE_API_URL` no `.env` da raiz do repositório para apontar à API
+FastAPI. O Vite carrega esse arquivo para desenvolvimento local; no Vercel,
+defina a mesma variável nas configurações de ambiente do projeto.

@@ -1,6 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 
 class ConteudoBase(BaseModel):
@@ -34,9 +34,19 @@ class TelemetriaResponse(BaseModel):
 
 
 class PresencaCreate(BaseModel):
-    evento_id: int
-    metodo: str
-    session_id: str
+    evento_token: str = Field(min_length=20, max_length=64)
+    metodo: Literal["qr", "geolocalizacao"]
+    session_id: str = Field(min_length=10, max_length=64)
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
+
+
+class EventoCreate(BaseModel):
+    titulo: str = Field(min_length=1, max_length=200)
+    inicio: datetime
+    fim: datetime
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
 
 
 class Token(BaseModel):

@@ -2,9 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
 
-> **Aplicação multiplataforma de divulgação do curso de Desenvolvimento de Software Multiplataforma da Fatec Zona Sul, com coleta e análise de dados em tempo real.**
+> **Aplicação web responsiva de divulgação do curso de Desenvolvimento de Software Multiplataforma da Fatec Zona Sul, acessível em diferentes dispositivos e navegadores, com coleta e análise de dados em tempo real.**
 
 ---
 
@@ -16,6 +16,11 @@ O **DSM Conecta** é uma aplicação web desenvolvida para divulgar o curso supe
 - **Interação com o usuário**: questionário de afinidade vocacional e registro de presença em eventos (QR Code).
 - **Coleta e análise em tempo real**: monitoramento de visitantes ativos, registros de presença e leituras de sensores (totem simulado).
 - **Painel administrativo**: gestão de conteúdo e visualização de indicadores em tempo real.
+
+O escopo desta entrega é uma única aplicação web responsiva, sem aplicativos nativos
+separados para Android, iOS ou desktop. “Multiplataforma” descreve o acesso por
+navegadores modernos em computadores, tablets e smartphones; não significa que
+existam builds nativos para cada sistema operacional.
 
 O projeto foi desenvolvido como parte da disciplina **Laboratório de Desenvolvimento de Software Multiplataforma**, sob orientação do Prof. Dr. Winston Aparecido Andrade, no 2º semestre de 2026.
 
@@ -31,16 +36,16 @@ O projeto foi desenvolvido como parte da disciplina **Laboratório de Desenvolvi
 - **Python 3.10+**
 
 ### Frontend
-- **React 18** – Biblioteca para construção de interfaces.
+- **React 19 com JavaScript/JSX** – Biblioteca e linguagem usadas na interface.
 - **Vite** – Build tool moderna e rápida.
 - **React Router** – Navegação entre páginas.
 - **Axios** – Cliente HTTP para consumo da API.
-- **CSS3** – Estilização personalizada com design responsivo.
+- **CSS3** – Estilização responsiva para diferentes tamanhos de tela.
 
 ### Infraestrutura e Qualidade
 - **Docker** – Orquestração dos serviços (Mosquitto, TimescaleDB).
 - **Mosquitto** – Broker MQTT para mensageria.
-- **GitHub Actions** – Pipeline de integração contínua (CI) com flake8, pytest e cobertura.
+- **GitHub Actions** – Pipeline de CI com flake8 e pytest; a barreira atual de cobertura de 70% aplica-se ao pacote do ingestor, não à API.
 - **Pytest** – Testes unitários e de integração.
 - **k6** – Teste de carga para validação de escalabilidade.
 
@@ -49,33 +54,31 @@ O projeto foi desenvolvido como parte da disciplina **Laboratório de Desenvolvi
 ## 🏗️ Arquitetura da Solução
 
 ```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│                 │     │                 │     │                 │
-│   Frontend      │────▶│   API (FastAPI) │────▶│   TimescaleDB   │
-│   (React/Vite)  │     │   (REST/WS)     │     │   (Hypertable)  │
-│                 │◀────│                 │◀────│                 │
-└─────────────────┘     └────────┬────────┘     └─────────────────┘
-                                 │
-                                 ▼
-                        ┌─────────────────┐
-                        │   Mosquitto     │
-                        │   (MQTT Broker) │
-                        └────────┬────────┘
-                                 │
-                    ┌────────────┼────────────┐
-                    ▼            ▼            ▼
-            ┌───────────┐ ┌───────────┐ ┌───────────┐
-            │  Ingestor │ │  Simulador│ │  Frontend │
-            │  (Python) │ │  (Totem)  │ │  (MQTT)   │
-            └───────────┘ └───────────┘ └───────────┘
+┌────────────────────┐   REST / WebSocket   ┌───────────────────┐
+│ Web responsiva     │ ◀──────────────────▶ │ API FastAPI       │
+│ React / Vite       │                       │                   │
+└────────────────────┘                       └─────────┬─────────┘
+                                                       │ SQL
+┌──────────────────┐   MQTT   ┌────────────────┐       │
+│ Simulador /       │ ───────▶ │ Mosquitto      │       │
+│ dispositivos      │          └───────┬────────┘       │
+└──────────────────┘                   │ MQTT          │
+                               ┌────────▼────────┐      │
+                               │ Ingestor Python │      │
+                               └────────┬────────┘      │
+                                        └──────┬────────┘
+                                               ▼
+                                      ┌─────────────────┐
+                                      │ TimescaleDB     │
+                                      └─────────────────┘
 ```
 
 ### Componentes principais:
-- **Ingestor**: consome mensagens MQTT, valida, deduplica e persiste no TimescaleDB.
-- **API**: expõe dados via REST e WebSocket para o frontend.
-- **Frontend**: interface web com páginas públicas e painel administrativo.
+- **Frontend**: interface web responsiva com páginas públicas e painel administrativo; comunica-se com a API por HTTP e WebSocket.
+- **API**: atende as operações da aplicação e persiste diretamente os dados relacionais e de presença.
+- **Ingestor**: consome mensagens MQTT de sensores/simuladores e persiste telemetria.
 - **Simulador de totem**: gera dados simulados de contagem de visitantes.
-- **Gerador de carga**: insere dados sintéticos para testes de desempenho.
+- **Gerador de carga**: usa k6 para exercitar métricas e o fluxo de presença da API.
 
 ---
 
@@ -106,57 +109,27 @@ cp .env.example .env
 
 Edite as variáveis se necessário (ex: credenciais do banco).
 
-### 3. Suba a infraestrutura (MQTT + TimescaleDB)
+### 3. Suba os serviços locais
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d
+docker compose -f infra/docker-compose.yml up -d --build
 ```
 
-Verifique se os containers estão rodando:
+O Compose inicia o broker MQTT, o banco TimescaleDB, o ingestor e a API. Confira
+se todos estão ativos:
 
 ```bash
-docker ps
+docker compose -f infra/docker-compose.yml ps
 ```
 
-Você deve ver `infra-mosquitto-1` e `infra-timescaledb-1`.
+A API estará disponível em `http://localhost:8000`; a documentação Swagger fica
+em `http://localhost:8000/docs`.
+Se estiver usando um volume de banco criado antes dessas tabelas, aplique a
+migração indicada no [roteiro de execução](docs/roteiro-execucao.md).
+Para o roteiro de publicação online, consulte o
+[guia de deploy na nuvem](docs/deploy-cloud.md).
 
-### 4. Configure o backend
-
-Crie e ative o ambiente virtual Python:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Linux/Mac
-.venv\Scripts\activate            # Windows
-```
-
-Instale as dependências:
-
-```bash
-pip install -r requirements-dev.txt
-```
-
-### 5. Execute o Ingestor (consome mensagens MQTT)
-
-```bash
-python backend/ingestao/ingestor.py
-```
-
-Deixe este terminal aberto – ele vai processar as mensagens em tempo real.
-
-### 6. Execute a API
-
-Em outro terminal, com o ambiente virtual ativado:
-
-```bash
-cd backend/api
-python -m uvicorn src.main:app --reload
-```
-
-A API estará disponível em `http://localhost:8000`.  
-A documentação Swagger estará em `http://localhost:8000/docs`.
-
-### 7. Execute o Frontend
+### 4. Execute o Frontend
 
 Em um terceiro terminal:
 
@@ -168,7 +141,7 @@ npm run dev
 
 O frontend estará disponível em `http://localhost:5173`.
 
-### 8. (Opcional) Execute o Simulador de Totem
+### 5. (Opcional) Execute o Simulador de Totem
 
 Para gerar dados simulados de contagem de visitantes:
 
@@ -179,6 +152,16 @@ python iot-simulator/simulador.py
 ---
 
 ## 🧪 Executando os Testes
+
+Para os testes Python, crie e ative um ambiente virtual e instale as dependências
+de desenvolvimento:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Linux/Mac
+.venv\Scripts\activate            # Windows
+pip install -r requirements-dev.txt
+```
 
 ### Testes unitários e de integração (backend)
 
@@ -195,7 +178,6 @@ flake8 backend/ tests/
 ---
 
 ## 📊 Teste de Carga (k6)
-
 O projeto inclui um script de teste de carga para validar a escalabilidade da API.
 
 ### 1. Instale o k6
@@ -211,13 +193,24 @@ O projeto inclui um script de teste de carga para validar a escalabilidade da AP
 
 ### 2. Execute o teste
 
-Com o backend e o ingestor rodando, execute:
+Crie um evento ativo pelo painel administrativo e use o token do QR. O teste
+registra consentimento e presença para cada sessão virtual, portanto execute-o
+em ambiente de teste ou banco descartável. No PowerShell:
 
 ```bash
+$env:EVENTO_TOKEN = "<token-de-um-evento-ativo>"
 k6 run load-test.js
 ```
 
-O resultado será exibido no terminal com métricas de desempenho (latência, taxa de erro, throughput).
+No Bash:
+
+```bash
+EVENTO_TOKEN="<token-de-um-evento-ativo>" k6 run load-test.js
+```
+
+O resultado será exibido no terminal com métricas de desempenho (latência,
+taxa de erro e throughput). O relatório existente é histórico e não representa
+o fluxo atual até que o teste seja executado novamente.
 
 ---
 

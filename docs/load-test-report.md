@@ -1,5 +1,9 @@
 # Relatório do Ensaio de Carga – DSM Conecta
 
+> **Status: histórico, não validado para a API atual.** O script e o fluxo de
+> presença mudaram desde este ensaio. Execute novamente o teste antes de usar
+> estes números como evidência de desempenho.
+
 **Data:** 01/09/2026  
 **Ferramenta:** k6  
 **Objetivo:** Avaliar a escalabilidade e o desempenho do sistema sob carga simulada de 100 usuários simultâneos.
@@ -31,10 +35,17 @@
   - Concorrência no banco de dados (duplicidade de chave ou timeout).
   - Validação do campo `metodo` ou `evento_id` inexistente.
 - A latência manteve-se dentro do esperado mesmo com 100 VUs simultâneos.
+- O script usado neste ensaio envia `evento_id` e espera HTTP 200 para presença.
+  A API atual exige consentimento e `evento_token`, e retorna HTTP 201; portanto,
+  este ensaio não mede corretamente o fluxo atual.
 
 ## Conclusão
-O sistema suportou a carga planejada com boa performance. A taxa de erro pode ser reduzida com ajustes pontuais no backend, mas não compromete a funcionalidade geral.
+O p(95) histórico ficou abaixo do limite definido, mas a taxa de erro excedeu o
+threshold de 1%. Como o payload usado também diverge do contrato atual, não é
+possível concluir a partir deste relatório que a versão atual atende ao cenário
+de carga.
 
 ---
 
-**Próximos passos:** Realizar a ação de divulgação e preparar a documentação final.
+**Próximos passos:** Reexecutar `load-test.js` com um evento ativo, `EVENTO_TOKEN`
+e uma base de teste, depois substituir este relatório pelos resultados válidos.
