@@ -14,7 +14,7 @@ function Dashboard() {
         WebSocket: {isConnected ? '🟢 Conectado' : '🔴 Desconectado'}
       </div>
       <section className="sensores" aria-labelledby="leituras-heading">
-        <h2 id="leituras-heading">Últimas leituras dos sensores</h2>
+        <h2 id="leituras-heading">📡 Últimas leituras dos sensores</h2>
         {leituras.map((leitura) => (
           <div className="sensor-item" key={leitura.id}>
             <span>{leitura.sensorId}</span>
