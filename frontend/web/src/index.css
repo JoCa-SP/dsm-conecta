@@ -345,6 +345,16 @@ h3 {
 }
 
 /* ===== DASHBOARD ===== */
+.dashboard .status-ws {
+  display: inline-block;
+  margin: 0.75rem 0 0;
+  padding: 0.4rem 1rem;
+  background: #eff6ff;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
 .dashboard .sensor-item {
   display: flex;
   justify-content: space-between;

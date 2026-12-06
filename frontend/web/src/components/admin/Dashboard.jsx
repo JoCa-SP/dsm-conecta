@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { getWebSocketUrl } from '../../api/client';
+import { useWebSocket } from '../../hooks/useWebSocket';
 import { createDemoSensorReadings } from './demoSensorReadings';
 
 function Dashboard() {
   const [leituras] = useState(() => createDemoSensorReadings());
-  const { isConnected, lastMessage } = useWebSocket(getWebSocketUrl());
+  const { isConnected } = useWebSocket(getWebSocketUrl());
 
   return (
     <div className="dashboard">
       <h1>📊 Painel Administrativo</h1>
-      <div className="status-ws">
+      <div className="status-ws" role="status">
         WebSocket: {isConnected ? '🟢 Conectado' : '🔴 Desconectado'}
       </div>
       <section className="sensores" aria-labelledby="leituras-heading">
