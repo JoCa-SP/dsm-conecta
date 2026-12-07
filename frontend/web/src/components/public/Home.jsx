@@ -1,4 +1,14 @@
+import { useEffect, useState } from 'react';
+import { getMetricasGerais } from '../../api/endpoints';
+
 function Home() {
+  const [metricas, setMetricas] = useState(null);
+
+  useEffect(() => {
+    getMetricasGerais()
+      .then((res) => setMetricas(res.data))
+      .catch((err) => console.error('Erro ao buscar métricas:', err));
+  }, []);
   return (
     <div className="home">
       {/* Seção Hero */}
